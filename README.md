@@ -1,1 +1,1 @@
-# -spelling-bee-grade3a
+# spelling-bee-grade3a
