@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spelling Bee｜Grade 3A</title>
+<style>
+:root{--ink:#243047;--muted:#68758a;--paper:#f6f8fc;--blue:#4263eb;--green:#16845b;--red:#c04444;--line:#e3e8f1}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#edf2ff,#f8faff 55%,#f1f7f5);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);min-height:100vh;padding:22px}
+main{max-width:620px;margin:0 auto}
+header{text-align:center;padding:18px 10px 22px}
+.badge{display:inline-block;background:#e7edff;color:#3654c5;border-radius:99px;padding:6px 13px;font-size:13px;font-weight:700;letter-spacing:.04em}
+h1{font-size:clamp(29px,7vw,40px);margin:13px 0 5px;letter-spacing:-.03em}
+.subtitle{color:var(--muted);margin:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 12px 36px #263c6610;margin-bottom:16px}
+.progress-head{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);margin-bottom:10px}
+.progress-head strong{color:var(--ink);font-size:16px}
+.track{height:10px;background:#edf0f6;border-radius:20px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#4263eb,#6b8cff);border-radius:20px;transition:width .25s}
+.question{text-align:center;padding:22px 8px 18px}
+.number{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.08em}
+.sound{width:108px;height:108px;border:0;border-radius:50%;background:#edf1ff;color:var(--blue);font-size:43px;cursor:pointer;margin:17px auto 12px;display:grid;place-items:center;box-shadow:0 6px 18px #4263eb20}
+.sound:active{transform:scale(.97)}
+.hint{color:var(--muted);font-size:14px;min-height:22px}
+.voice-row{display:flex;gap:10px;align-items:center;margin-top:10px}
+.voice-row label{font-size:13px;color:var(--muted);white-space:nowrap}
+select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:14px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit}
+.mark{border:0;border-radius:14px;padding:15px 10px;font-weight:750;font-size:16px;cursor:pointer}
+.mark:disabled{opacity:.42;cursor:not-allowed}
+.correct{background:#e7f6ef;color:var(--green)}
+.wrong{background:#fff0ef;color:var(--red)}
+.next{width:100%;margin-top:11px;padding:15px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-weight:750;font-size:16px;cursor:pointer}
+.next:disabled{background:#aeb8d2;cursor:not-allowed}
+.secondary-row{display:flex;gap:10px;margin-top:10px}
+.secondary{flex:1;background:#f2f4f9;border:0;border-radius:12px;padding:11px;color:#536078;font-weight:650;cursor:pointer}
+.answer{display:none;text-align:center;margin-top:14px;padding:13px;background:#f7f8fc;border-radius:12px;font-size:21px;font-weight:800;letter-spacing:.04em}
+.answer.show{display:block}
+.status{text-align:center;min-height:22px;margin:12px 0 0;font-size:14px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#f7f8fc;border-radius:14px;padding:12px;text-align:center}
+.stat strong{display:block;font-size:23px;margin-bottom:2px}
+.stat span{font-size:12px;color:var(--muted)}
+.footer{text-align:center;color:#8791a3;font-size:12px;padding:10px}
+.done{text-align:center;display:none}
+.done h2{font-size:28px;margin:5px 0}
+.done p{color:var(--muted)}
+.reset{padding:13px 18px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
+@media(max-width:420px){body{padding:13px}.card{padding:17px}.voice-row{align-items:flex-start;flex-direction:column}.voice-row select{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="badge">GRADE 3A · 100 WORDS</span>
+  <h1>Spelling Bee</h1>
+  <p class="subtitle">聽單字・寫拼字・家長確認</p>
+</header>
+
+<section class="card" id="quizCard">
+  <div class="progress-head"><span>測驗進度</span><strong id="progressText">尚未開始</strong></div>
+  <div class="track"><div class="fill" id="progressFill"></div></div>
+  <div class="question">
+    <div class="number" id="partText">準備好了嗎？</div>
+    <button class="sound" id="speakBtn" aria-label="播放單字" disabled>🔊</button>
+    <div class="hint" id="hint">按下「開始測驗」後，聆聽英文單字。</div>
+  </div>
+  <div class="voice-row">
+    <label for="voiceSelect">語音</label>
+    <select id="voiceSelect"><option value="auto">裝置預設英文語音（en-GB）</option></select>
+  </div>
+  <div class="hint" id="voiceNote" style="text-align:left;margin-top:7px">若找不到 Google UK English Male，會自動使用裝置可用的英文語音。</div>
+  <div class="actions" style="margin-top:17px">
+    <button class="mark correct" id="correctBtn" disabled>✓ 答對</button>
+    <button class="mark wrong" id="wrongBtn" disabled>✗ 答錯</button>
+  </div>
+  <div class="answer" id="answerBox"></div>
+  <div class="status" id="status">尚未開始</div>
+  <button class="next" id="startBtn">開始測驗</button>
+  <button class="next" id="nextBtn" style="display:none" disabled>下一題 →</button>
+  <div class="secondary-row">
+    <button class="secondary" id="replayBtn" disabled>↻ 再聽一次</button>
+    <button class="secondary" id="revealBtn" disabled>顯示答案</button>
+  </div>
+</section>
+
+<section class="card">
+  <div class="stats">
+    <div class="stat"><strong id="correctCount">0</strong><span>答對</span></div>
+    <div class="stat"><strong id="wrongCount">0</strong><span>答錯</span></div>
+    <div class="stat"><strong id="remainingCount">100</strong><span>尚未作答</span></div>
+  </div>
+</section>
+
+<section class="card done" id="doneCard">
+  <div style="font-size:42px">🏆</div>
+  <h2>全部完成！</h2>
+  <p id="finalScore"></p>
+  <button class="reset" id="restartBtn">重新隨機測驗</button>
+</section>
+<p class="footer">題目取自你提供的 Grade 3A 單字表｜每回合不重複出題</p>
+</main>
+<script>
+const words = [
+  // Part 1
+  ["account",1],["arrest",1],["basement",1],["brief",1],["cease",1],
+  ["addition",1],["attack",1],["beagle",1],["broad",1],["chapter",1],
+  ["announce",1],["avocado",1],["behold",1],["buttermilk",1],["charm",1],
+  ["approach",1],["bagpipe",1],["billboard",1],["capitalize",1],["churn",1],
+  ["apron",1],["bamboo",1],["bookcase",1],["catnip",1],["clever",1],
+  // Part 2
+  ["colony",2],["condition",2],["crater",2],["electric",2],["favorite",2],
+  ["combine",2],["consent",2],["creature",2],["entrap",2],["feature",2],
+  ["comfortable",2],["construct",2],["delight",2],["everybody",2],["freedom",2],
+  ["compare",2],["content",2],["depend",2],["explode",2],["funnel",2],
+  ["complete",2],["couple",2],["display",2],["familiar",2],["grace",2],
+  // Part 3
+  ["grunt",3],["include",3],["leaning",3],["madness",3],["panther",3],
+  ["hobby",3],["invite",3],["library",3],["matching",3],["perfect",3],
+  ["hospital",3],["jacket",3],["lobster",3],["model",3],["plastic",3],
+  ["human",3],["knock",3],["locate",3],["needle",3],["pour",3],
+  ["improve",3],["latter",3],["locket",3],["owe",3],["prison",3],
+  // Part 4
+  ["quest",4],["scale",4],["stray",4],["twine",4],["upstairs",4],
+  ["range",4],["scrapbook",4],["tender",4],["twirl",4],["vanish",4],
+  ["rank",4],["shiny",4],["terror",4],["unto",4],["westward",4],
+  ["recall",4],["solid",4],["thunder",4],["upper",4],["worth",4],
+  ["remind",4],["spruce",4],["tower",4],["upset",4],["written",4]
+];
+
+const $ = id => document.getElementById(id);
+let deck=[], index=0, marked=false, correct=0, wrong=0, voices=[];
+const voiceSelect=$("voiceSelect");
+
+function loadVoices(){
+  voices=speechSynthesis.getVoices();
+  const old=voiceSelect.value;
+  voiceSelect.innerHTML='<option value="auto">裝置預設英文語音（en-GB）</option>';
+  const english=voices.filter(v=>/^en(-|_)/i.test(v.lang));
+  english.forEach(v=>{
+    const opt=document.createElement("option");
+    opt.value=String(voices.indexOf(v));
+    opt.textContent=`${v.name} (${v.lang})`;
+    voiceSelect.appendChild(opt);
+  });
+  const googleUK=english.find(v=>/Google UK English Male/i.test(v.name));
+  if(googleUK){
+    voiceSelect.value=String(voices.indexOf(googleUK));
+    $("voiceNote").textContent="已找到 Google UK English Male。";
+  }else{
+    voiceSelect.value="auto";
+    const uk=english.find(v=>/^en-GB/i.test(v.lang));
+    $("voiceNote").textContent=uk
+      ? "此裝置沒有 Google UK English Male，將使用可用的英式英文語音；也可從清單選擇其他英文語音。"
+      : "此裝置沒有 Google UK English Male 或英式英文語音，將使用裝置預設語音並以英式英文模式朗讀。可從清單選擇其他英文語音。";
+  }
+  if(old && [...voiceSelect.options].some(o=>o.value===old)) voiceSelect.value=old;
+}
+if("speechSynthesis" in window){
+  loadVoices();
+  speechSynthesis.onvoiceschanged=loadVoices;
+}else{
+  voiceSelect.innerHTML='<option>此瀏覽器不支援語音播放</option>';
+}
+
+function speak(){
+  if(!deck.length || index>=deck.length)return;
+  if("speechSynthesis" in window && speechSynthesis.getVoices().length===0){
+    loadVoices();
+  }
+  if(!("speechSynthesis" in window)){ $("status").textContent="此瀏覽器不支援語音播放，請改用 Safari 或 Chrome。";return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(deck[index][0]);
+  u.lang="en-GB";u.rate=.82;u.pitch=1;
+  const selected=voiceSelect.value==="auto"
+    ? (voices.find(v=>/Google UK English Male/i.test(v.name))
+       || voices.find(v=>/^en-GB/i.test(v.lang))
+       || voices.find(v=>/^en/i.test(v.lang)))
+    : voices[Number(voiceSelect.value)];
+  if(selected)u.voice=selected;
+  // 若沒有英式語音，仍交由系統以 en-GB 嘗試朗讀。
+  speechSynthesis.speak(u);
+}
+function updateStats(){
+  $("correctCount").textContent=correct;
+  $("wrongCount").textContent=wrong;
+  $("remainingCount").textContent=deck.length-index-(marked?1:0);
+  $("progressText").textContent=`${Math.min(index+(marked?1:0),100)} / 100`;
+  $("progressFill").style.width=`${Math.min(index+(marked?1:0),100)}%`;
+}
+function showQuestion(){
+  if(index>=deck.length){finish();return}
+  marked=false;
+  const [word,part]=deck[index];
+  $("partText").textContent=`PART ${part}　·　QUESTION ${index+1}`;
+  $("hint").textContent="請聽發音，並在紙上寫下單字。";
+  $("answerBox").classList.remove("show");
+  $("answerBox").textContent="";
+  $("status").textContent="聽完後，請家長確認拼字。";
+  $("correctBtn").disabled=false;$("wrongBtn").disabled=false;
+  $("replayBtn").disabled=false;$("revealBtn").disabled=false;
+  $("nextBtn").disabled=true;
+  updateStats();
+  speak();
+}
+function mark(isCorrect){
+  if(marked)return;
+  marked=true;
+  if(isCorrect){correct++;$("status").textContent="已記錄：答對 ✓"}
+  else{wrong++;$("status").textContent="已記錄：答錯 ✗"}
+  $("answerBox").textContent=`正確拼字：${deck[index][0]}`;
+  $("answerBox").classList.add("show");
+  $("correctBtn").disabled=true;$("wrongBtn").disabled=true;
+  $("nextBtn").disabled=false;
+  $("nextBtn").textContent=index===deck.length-1?"查看測驗結果 →":"下一題 →";
+  updateStats();
+}
+function next(){
+  if(!marked)return;
+  index++;
+  if(index>=deck.length){finish();return}
+  showQuestion();
+}
+function start(){
+  deck=words.slice().sort(()=>Math.random()-.5);
+  index=0;correct=0;wrong=0;marked=false;
+  $("doneCard").style.display="none";$("quizCard").style.display="block";
+  $("startBtn").style.display="none";$("nextBtn").style.display="block";
+  $("speakBtn").disabled=false;
+  showQuestion();
+}
+function finish(){
+  speechSynthesis.cancel();
+  $("quizCard").style.display="none";$("doneCard").style.display="block";
+  const pct=Math.round(correct/words.length*100);
+  $("finalScore").textContent=`答對 ${correct} 題、答錯 ${wrong} 題，正確率 ${pct}%。`;
+  $("progressText").textContent="100 / 100";
+  $("progressFill").style.width="100%";
+}
+$("startBtn").addEventListener("click",start);
+$("nextBtn").addEventListener("click",next);
+$("correctBtn").addEventListener("click",()=>mark(true));
+$("wrongBtn").addEventListener("click",()=>mark(false));
+$("speakBtn").addEventListener("click",speak);
+$("replayBtn").addEventListener("click",speak);
+$("revealBtn").addEventListener("click",()=>{
+  if(!deck.length||index>=deck.length)return;
+  $("answerBox").textContent=`正確拼字：${deck[index][0]}`;
+  $("answerBox").classList.add("show");
+});
+$("restartBtn").addEventListener("click",start);
+</script>
+</body>
+</html>
